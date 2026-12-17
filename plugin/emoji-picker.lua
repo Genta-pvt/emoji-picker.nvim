@@ -3,6 +3,12 @@ if vim.g.loaded_emoji_picker then
 end
 vim.g.loaded_emoji_picker = true
 
+-- vim.uv や vim.keycode を使うので 0.10 から。古い版では、開いたときに分かりにくいエラーになる前に止める。
+if vim.fn.has("nvim-0.10") == 0 then
+  vim.notify("emoji-picker: Neovim 0.10 以上が要ります。読み込みをやめました", vim.log.levels.WARN)
+  return
+end
+
 vim.api.nvim_create_user_command("EmojiPick", function()
   require("emoji-picker").open()
 end, { desc = "絵文字ピッカーを開く" })

@@ -136,6 +136,11 @@ require("emoji-picker").open()			*emoji-picker.open()*
 	ピッカーを開く。キーに割り当てるときはこちらを使う。挿入モードから
 	呼ぶと、閉じた後に挿入モードに戻る。
 
+require("emoji-picker").setup()			*emoji-picker.setup()*
+	何もしない。設定は |emoji-picker-config| の変数で書くので、呼ばなく
+	ていい。lazy.nvim で `opts = {}` や `config = true` と書いても動くよう
+	に置いてある。
+
 ==============================================================================
 lazy.nvim に入れるとき				*emoji-picker-lazy*
 >lua
@@ -152,11 +157,12 @@ lazy.nvim に入れるとき				*emoji-picker-lazy*
 	}
 <
 						*emoji-picker-helptags*
-lazy.nvim は `dir` で入れたプラグインのタグの一覧(doc/tags-ja)を作らない。
-なので doc/tags-ja も一緒に置いてある。拡張子が .jax なので、'helplang' が
-en でも開く。説明書を書き換えたら、自分で作り直す:
+タグの一覧(doc/tags-ja)はリポジトリに入れていない。GitHub から入れれば、
+lazy.nvim などのプラグイン管理が入れるときに作る。lazy.nvim の `dir` で手元
+のフォルダを入れたときや、説明書を書き換えたときは、自分で作る:
 >vim
 	:helptags {emoji-picker.nvim の場所}/doc
 <
+拡張子が .jax なので、'helplang' が en でも開く。
 
  vim:tw=78:ts=8:noet:ft=help:norl:

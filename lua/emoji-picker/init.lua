@@ -528,6 +528,10 @@ local function open_window(s)
   close_on_leave(s, s.buf)
 end
 
+-- 何もしない。設定は vim.g で書く。lazy.nvim で opts = {} や config = true と書くと呼ばれるので、
+-- そのときにエラーにならないよう置いてある。
+function M.setup(_) end
+
 -- ピッカーを開く。ノーマルモードならカーソルの後ろに、挿入モードならカーソル位置に入れる。
 -- 前の言葉に合う絵文字があれば「前の言葉」から、なければ使った絵文字の「よく使う」から始まる。
 function M.open()
