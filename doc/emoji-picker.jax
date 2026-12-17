@@ -1,0 +1,162 @@
+*emoji-picker.txt*	浮いた窓から絵文字を選んで入れる
+
+==============================================================================
+目次						*emoji-picker-contents*
+
+	はじめに		|emoji-picker|
+	開き方			|emoji-picker-keymap|
+	ピッカーのキー		|emoji-picker-keys|
+	名前で探す		|emoji-picker-search|
+	入る場所		|emoji-picker-insert|
+	よく使う、前の言葉	|emoji-picker-categories|
+	設定			|emoji-picker-config|
+	コマンドと関数		|emoji-picker-commands|
+	lazy.nvim に入れるとき	|emoji-picker-lazy|
+
+==============================================================================
+はじめに					*emoji-picker*
+
+Win+. や iOS の絵文字画面のように、浮いた窓から絵文字を選んで入れる。
+SKK の辞書と違い、絵文字の名前を思い出さなくていい。
+
+絵文字は 1058 個、9 カテゴリ(顔・人・動物・自然・食べ物・旅行・活動・物・
+記号)。名前とキーワードは lua/emoji-picker/data.lua にある。
+
+絵文字の選び方と並びは Unicode Emoji 18.0、名前とキーワードは Unicode CLDR
+release-49 の日本語の注釈から作った(© Unicode, Inc. Unicode License v3)。
+読み(ひらがな)と、公式から変えたところは tools/diff.lua にある。
+
+==============================================================================
+開き方						*emoji-picker-keymap*
+
+						*emoji-picker-<M-e>*
+何も設定しなくても、挿入モードとノーマルモードで Alt+e を押すと開く。
+閉じた後は開く前のモードに戻る。ビジュアルモードでは開かないので、<Esc> で
+抜けてから押す。
+
+自分で Alt+e に何か割り当てていれば、そのモードではそちらが残る。挿入モード
+とノーマルモードは別に見る。見るのは全体の割り当て(|:map| や |:map!| も
+含む)だけで、今のバッファだけの割り当ては見ない。
+
+既定の Alt+e を止めるには |g:emoji_picker_default_keymap| を見る。
+
+別のキーにする例(Win+. に寄せて Alt+.、ノーマルモードでも開く):
+>lua
+    vim.keymap.set({ "n", "i" }, "<M-.>", function()
+      require("emoji-picker").open()
+    end, { desc = "絵文字ピッカー" })
+<
+`<C-o>:EmojiPick` で割り当てると、一瞬ノーマルモードに戻るので、挿入モード
+から開いたと判定されない。`<Cmd>EmojiPick<CR>` か、上のように関数で割り当て
+る。
+
+==============================================================================
+ピッカーのキー					*emoji-picker-keys*
+
+	h j k l / 矢印	選ぶ
+	<Tab> / <S-Tab>	カテゴリを切り替える
+	<CR>		入れる
+	/		名前で探す |emoji-picker-search|
+	q / <Esc>	やめる
+
+窓には 6 行(48 個)まで出し、それより多いカテゴリは j k で端まで動くと窓の
+中で 1 行ずつ送る。上に隠れた行があれば ▲、下にあれば ▼ が出る。見出しが
+窓の幅に入りきらないときは、今のカテゴリの前後だけを出し、隠れた側に < >
+が付く。
+
+==============================================================================
+名前で探す					*emoji-picker-search*
+
+/ を押すと、見出しの行が検索の欄になり、打った言葉が名前、キーワード、読み
+のどれかに入っている絵文字だけが出る。全カテゴリから 16 個まで。名前がその
+言葉そのもの(「ねこ」なら 🐈 ネコ)、キーワードか読みがそのもの(「パン」
+なら 🍞 食パン)、一部に入っているもの、の順に出す。
+
+- カタカナとひらがな、全角と半角の英数は同じに扱う。
+- 欄で <CR> を押すと先頭の絵文字が入る。
+- 欄で <Esc> を押すとピッカーに戻り、絞り込んだ中から h j k l で選べる。
+  もう一度 / で欄に戻る。
+- ピッカーで <Esc> を押すと絞り込みをやめる。欄が開いている間は <Tab> で
+  カテゴリを切り替えない。
+
+						*emoji-picker-skkeleton*
+skkeleton が入っていれば、欄でひらがなが有効になる。`ame` と打てば「あめ」
+で探す。漢字に変換しても(雨)探せる。変換中の <CR> は確定に使われるので、
+入れるにはもう一度押す。
+
+挿入モードから開くと、閉じた後に skkeleton のモード(ひらがな、カタカナ
+など)が開く前のまま戻る。
+
+==============================================================================
+入る場所					*emoji-picker-insert*
+
+- ノーマルモードから開くと、カーソルの後ろに入る。
+- 挿入モードから開くと、カーソル位置に入り、そのまま打ち続けられる。
+
+==============================================================================
+よく使う、前の言葉				*emoji-picker-categories*
+
+						*emoji-picker-frequent*
+一度でも使うと、先頭に「よく使う」カテゴリが増え、開いたときはそこから
+始まる。使った回数の多い順(同じ回数なら最近の順)に 16 個まで。回数は
+|g:emoji_picker_history_path| のファイルに残る。
+
+						*emoji-picker-context*
+カーソルのある行で、カーソルより前に絵文字の名前(「おにぎり」「電車」など)
+があると、さらに前に「前の言葉」カテゴリが増え、そこから始まる。カーソルに
+近い言葉の順に 16 個まで。見るのは 2 文字以上の名前だけで、キーワードと読み
+は見ない。
+
+==============================================================================
+設定						*emoji-picker-config*
+
+g:emoji_picker_default_keymap		*g:emoji_picker_default_keymap*
+	false(Vim script なら 0)にすると、既定の Alt+e を挿入モードと
+	ノーマルモードの両方で割り当てない。プラグインが読み込まれる前に書く。
+>lua
+	vim.g.emoji_picker_default_keymap = false
+<
+	lazy.nvim なら `init` に書く(|emoji-picker-lazy|)。
+
+g:emoji_picker_history_path		*g:emoji_picker_history_path*
+	よく使う絵文字の回数を残すファイル。既定は
+	`stdpath("data")/emoji-picker/history.json`(Windows では
+	`~/AppData/Local/nvim-data/emoji-picker/history.json`)。消せば最初の
+	状態に戻る。
+>lua
+	vim.g.emoji_picker_history_path = "C:/どこか/history.json"
+<
+==============================================================================
+コマンドと関数					*emoji-picker-commands*
+
+:EmojiPick					*:EmojiPick*
+	ピッカーを開く。
+
+require("emoji-picker").open()			*emoji-picker.open()*
+	ピッカーを開く。キーに割り当てるときはこちらを使う。挿入モードから
+	呼ぶと、閉じた後に挿入モードに戻る。
+
+==============================================================================
+lazy.nvim に入れるとき				*emoji-picker-lazy*
+>lua
+	{ "Genta-pvt/emoji-picker.nvim" }
+<
+遅れて読み込むなら `keys = { { "<M-e>", mode = { "n", "i" } } }` にする。
+`cmd = "EmojiPick"` だけだと、一度 `:EmojiPick` を打つまで Alt+e が効かない。
+
+既定の Alt+e を止めるとき:
+>lua
+	{
+	  "Genta-pvt/emoji-picker.nvim",
+	  init = function() vim.g.emoji_picker_default_keymap = false end,
+	}
+<
+						*emoji-picker-helptags*
+lazy.nvim は `dir` で入れたプラグインのタグの一覧(doc/tags-ja)を作らない。
+なので doc/tags-ja も一緒に置いてある。拡張子が .jax なので、'helplang' が
+en でも開く。説明書を書き換えたら、自分で作り直す:
+>vim
+	:helptags {emoji-picker.nvim の場所}/doc
+<
+
+ vim:tw=78:ts=8:noet:ft=help:norl:
