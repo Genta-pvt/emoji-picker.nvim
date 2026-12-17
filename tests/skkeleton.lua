@@ -1,7 +1,8 @@
--- 玄汰の設定(lazy.nvim、本物の skkeleton)で、ピッカーの後も入力モードが続くかを確かめる。
--- 実行は README の「テスト」を見る。smoke.lua と違い、-u NONE では動かない。
+-- いつもの設定(lazy.nvim、本物の skkeleton)で、ピッカーの後も入力モードが続くかを確かめる。
+-- 実行(リポジトリの一番上で): nvim --headless -i NONE -c "set rtp^=. | runtime plugin/emoji-picker.lua" -c "luafile tests/skkeleton.lua"
+-- smoke.lua と違い、-u NONE では動かない。denops の起動を待つので数秒かかる。
 --
--- 履歴は tests/tmp に保存し、玄汰の stdpath('data') には書かない。
+-- 履歴は tests/tmp に保存し、いつもの stdpath('data') には書かない。
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local history_path = root .. "/tests/tmp/history.json"
 vim.g.emoji_picker_history_path = history_path
@@ -64,12 +65,12 @@ end
 local steps = {
   -- 前の回が途中で止まって履歴が残っていても、顔から始まるようにする。
   function() vim.fn.delete(history_path) end,
-  -- ピッカーは既定の Alt+e で開く。玄汰の設定のほかの割り当てに取られていないか、先に確かめる。
+  -- ピッカーは既定の Alt+e で開く。いつもの設定のほかの割り当てに取られていないか、先に確かめる。
   function()
     check("Alt+e がピッカー", vim.fn.maparg("<M-e>", "i", false, true).desc, "絵文字ピッカーを開く")
     check("ノーマルモードの Alt+e もピッカー", vim.fn.maparg("<M-e>", "n", false, true).desc, "絵文字ピッカーを開く")
   end,
-  -- 玄汰がいつも使っている履歴(stdpath('data') の history.json)の絵文字が、data.lua にすべてある。
+  -- いつも使っている履歴(stdpath('data') の history.json)の絵文字が、data.lua にすべてある。
   -- 読むだけで、書き込まない。
   function()
     local f = io.open(vim.fn.stdpath("data") .. "/emoji-picker/history.json", "r")
@@ -212,7 +213,7 @@ vim.list_extend(steps, {
   function() check("検索: 2 回目の <CR> で入る", line(), "😺") end,
   "<Esc>",
 
-  -- カードの例: ローマ字の ame(あめ)でも、変換した「雨」でも 🌧 が先頭に出る。
+  -- 例: ローマ字の ame(あめ)でも、変換した「雨」でも 🌧 が先頭に出る。
   clear(),
   "i",
   enable("hira"),
@@ -226,7 +227,7 @@ vim.list_extend(steps, {
   "<BS><BS>",
   "Ame<Space>",
   function() out("     変換の 1 つ目: " .. line()) end,
-  -- 辞書の 1 つ目が「雨」でなければ、次の候補へ送る(「飴」「雨」など、辞書の並びは玄汰の環境しだい)。
+  -- 辞書の 1 つ目が「雨」でなければ、次の候補へ送る(「飴」「雨」など、辞書の並びは環境しだい)。
   function()
     if not line():find("雨", 1, true) then
       vim.api.nvim_feedkeys(" ", "t", false)
@@ -241,7 +242,7 @@ vim.list_extend(steps, {
   function() check("検索: 🌧 が入る", line(), "🌧") end,
   "<Esc>",
 
-  -- カードの例: 「ぱん」で 🍞 が先頭(👊 パンチや 🐼 パンダより先)。
+  -- 例: 「ぱん」で 🍞 が先頭(👊 パンチや 🐼 パンダより先)。
   clear(),
   "i",
   enable("hira"),

@@ -1,13 +1,13 @@
 -- :help の説明書(doc/emoji-picker.jax)のテスト。
 -- 実行: nvim --headless -u NONE -i NONE --cmd "set rtp^=." -c "luafile tests/doc.lua"
--- 玄汰の設定でも動く(README の「テスト」を見る)。
+-- いつもの設定(vimdoc-ja などが入っている)でも動く: nvim --headless -i NONE -c "luafile tests/doc.lua"
 --
 -- doc/tags-ja を作り直し、主なタグで :help が開くことを確かめる。
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 local doc = root .. "/doc"
 local file = doc .. "/emoji-picker.jax"
 
--- 玄汰の設定では、rtp に足した場所が lazy.nvim に消されていることがある。
+-- いつもの設定では、rtp に足した場所が lazy.nvim に消されていることがある。
 if not vim.tbl_contains(vim.api.nvim_list_runtime_paths(), root) then
   vim.opt.rtp:prepend(root)
 end

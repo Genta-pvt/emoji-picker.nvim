@@ -3,7 +3,7 @@
 --
 -- キーは feedkeys で送り、1 手ごとに Neovim に処理を返す(defer_fn)。
 -- 一気に実行すると、挿入モードの出入りや vim.schedule が人の操作と同じ順に起きないため。
--- 履歴は tests/tmp に保存し、玄汰の stdpath('data') には書かない。
+-- 履歴は tests/tmp に保存し、いつもの stdpath('data') には書かない。
 local history_path = vim.fn.fnamemodify("tests/tmp/history.json", ":p")
 vim.g.emoji_picker_history_path = history_path
 
@@ -60,7 +60,7 @@ local function row_of(cat, r)
   return table.concat(parts)
 end
 
--- 増やす前の 64 個。玄汰の history.json に入っているので、消さずに残す。
+-- 増やす前の 64 個。これまでの history.json に入っているので、消さずに残す。
 local OLD = "😀😂😊😍🤔😴😭😅😇🥳😎🙄😱🤗😤😌"
   .. "🐱🐶🐰🐻🐼🦊🐸🐧🐢🐙🦉🐝🐳🦔🐟🐉"
   .. "🍙🍣🍜🍛🍱🍡🍵🍺🍰🍩🍎🍓🍞🥟🍦🍕"
@@ -382,7 +382,7 @@ local steps = {
   function() check("検索: 選んで入れ、打ち続ける", line(), "🥐x") end,
   esc(),
 
-  -- カードの例: 「あめ」(読み)でも「雨」(キーワード)でも 🌧 が先頭に出る。
+  -- 例: 「あめ」(読み)でも「雨」(キーワード)でも 🌧 が先頭に出る。
   -- あめは 🍬 のキーワードにもあるが、自然が食べ物より前。
   set("", 0),
   ":EmojiPick<CR>",
